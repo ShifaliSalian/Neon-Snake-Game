@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Snake: Cyber Grid</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container">
+        <!-- MENU SCREEN -->
+        <div id="menu-screen" class="screen glass-panel active">
+            <h1 class="game-title">NEON SNAKE</h1>
+            
+            <!-- GAME MODE SELECTOR -->
+            <div class="selector-group">
+                <label>Game Mode</label>
+                <div class="options-row">
+                    <button class="btn-option selected" data-mode="classic">
+                        <span>Classic</span>
+                        <span class="subtitle">Solid bounds</span>
+                    </button>
+                    <button class="btn-option" data-mode="obstacles">
+                        <span>Obstacles</span>
+                        <span class="subtitle">Avoid barriers</span>
+                    </button>
+                    <button class="btn-option" data-mode="timeattack">
+                        <span>Time Attack</span>
+                        <span class="subtitle">Beat the clock</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DIFFICULTY SELECTOR -->
+            <div class="selector-group">
+                <label>Speed Level</label>
+                <div class="options-row">
+                    <button class="btn-option" data-difficulty="easy">
+                        <span>Casual</span>
+                    </button>
+                    <button class="btn-option selected" data-difficulty="medium">
+                        <span>Normal</span>
+                    </button>
+                    <button class="btn-option" data-difficulty="hard">
+                        <span>Hyper</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- THEME SELECTOR -->
+            <div class="selector-group">
+                <label>Visual Theme</label>
+                <div class="theme-options">
+                    <div class="theme-circle selected" data-theme-id="cyberpunk" title="Cyberpunk Neon"></div>
+                    <div class="theme-circle" data-theme-id="retro" title="Retro Arcade"></div>
+                    <div class="theme-circle" data-theme-id="forest" title="Forest Sanctuary"></div>
+                    <div class="theme-circle" data-theme-id="minimalist" title="Midnight Minimalist"></div>
+                </div>
+            </div>
+
+            <!-- STATS SUMMARY -->
+            <div class="stats-summary">
+                <div class="stat-item">
+                    <span id="menu-high-score" class="stat-val">0</span>
+                    <span class="stat-lbl">High Score</span>
+                </div>
+                <div class="stat-item">
+                    <span id="menu-total-apples" class="stat-val">0</span>
+                    <span class="stat-lbl">Apples Eaten</span>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="btn-primary">Initialize Grid</button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="game-screen" class="screen">
+            <!-- HUD -->
+            <div class="game-hud">
+                <div class="hud-group">
+                    <div class="hud-item">
+                        <span class="hud-lbl">Score</span>
+                        <span id="hud-score" class="hud-val">000</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-lbl">Record</span>
+                        <span id="hud-high-score" class="hud-val">000</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Active Powerup Display -->
+                <div id="active-powerup-bar">
+                    <div class="powerup-indicator"></div>
+                    <span id="active-powerup-text" class="powerup-text">SLOW MOTION</span>
+                    <span id="active-powerup-timer" class="hud-val" style="font-size: 0.9rem; margin-left: 5px;">5s</span>
+                </div>
+
+                <div class="hud-group">
+                    <div class="hud-item" id="hud-timer-container" style="display: none;">
+                        <span class="hud-lbl">Time Left</span>
+                        <span id="hud-timer" class="hud-val" style="color: #ff0055;">60s</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-lbl">Mode</span>
+                        <span id="hud-mode" class="hud-val" style="font-size: 0.9rem; margin-top: 4px;">CLASSIC</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CANVAS AND OVERLAYS -->
+            <div id="canvas-wrapper">
+                <canvas id="game-canvas" width="400" height="400"></canvas>
+
+                <!-- PAUSE OVERLAY -->
+                <div id="pause-overlay" class="canvas-overlay">
+                    <h2 class="overlay-title">SYSTEM PAUSED</h2>
+                    <p class="overlay-subtitle">Grid loop suspended</p>
+                    <div class="overlay-btns">
+                        <button id="resume-btn" class="btn-primary" style="margin-top: 10px;">Resume</button>
+                    </div>
+                </div>
+
+                <!-- GAME OVER OVERLAY -->
+                <div id="gameover-overlay" class="canvas-overlay">
+                    <h2 class="overlay-title">GRID DEFUNCT</h2>
+                    <p class="overlay-subtitle">Snake segment integrity collapsed</p>
+                    <div class="overlay-score-details">
+                        <p style="margin-bottom: 5px;">Final Score: <span id="final-score" style="color: var(--secondary-color); font-weight: 700;">0</span></p>
+                        <p id="new-high-score-msg" style="color: #ffca3a; font-weight: bold; display: none;">★ NEW HIGH RECORD ★</p>
+                    </div>
+                    <div class="overlay-btns">
+                        <button id="restart-btn" class="btn-primary" style="margin-top: 0; flex: 1;">Restart</button>
+                        <button id="exit-btn" class="btn-secondary">Menu</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="game-controls">
+                <button id="game-home-btn" class="icon-btn" title="Back to menu">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                </button>
+                <button id="game-pause-btn" class="icon-btn" title="Pause Game">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+                <button id="game-mute-btn" class="icon-btn" title="Toggle Sound">
+                    <!-- Volume High Icon -->
+                    <svg id="volume-high-icon" class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                    <!-- Volume Off Icon (Hidden initially) -->
+                    <svg id="volume-off-icon" class="svg-icon" viewBox="0 0 24 24" style="display: none;">
+                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- TOUCH CONTROLS -->
+            <div id="mobile-dpad">
+                <div class="dpad-row">
+                    <button class="dpad-btn" id="dpad-up">▲</button>
+                </div>
+                <div class="dpad-row">
+                    <button class="dpad-btn" id="dpad-left">◀</button>
+                    <button class="dpad-btn" style="visibility: hidden; width: 50px; height: 50px;"></button>
+                    <button class="dpad-btn" id="dpad-right">▶</button>
+                </div>
+                <div class="dpad-row">
+                    <button class="dpad-btn" id="dpad-down">▼</button>
+                </div>
+            </div>
+
+            <div class="instructions-footer">
+                Move with <span class="key-cap">◀</span> <span class="key-cap">▲</span> <span class="key-cap">▼</span> <span class="key-cap">▶</span> or <span class="key-cap">W</span> <span class="key-cap">A</span> <span class="key-cap">S</span> <span class="key-cap">D</span>. Press <span class="key-cap">Space</span> to pause.
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script type="module" src="game.js"></script>
+</body>
+</html>
